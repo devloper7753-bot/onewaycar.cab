@@ -1,0 +1,59 @@
+CREATE DATABASE IF NOT EXISTS onewaycar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE onewaycar;
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  last_login_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS seo_pages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(190) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  meta_description VARCHAR(320) NOT NULL,
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS enquiries (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  trip_type VARCHAR(30) NOT NULL DEFAULT 'one-way',
+  pickup_city VARCHAR(190) NOT NULL,
+  drop_city VARCHAR(190) NOT NULL,
+  travel_date DATE NOT NULL,
+  passengers TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  status ENUM('new','contacted','closed') NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS routes (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  from_city VARCHAR(190) NOT NULL,
+  to_city VARCHAR(190) NOT NULL,
+  slug VARCHAR(190) NOT NULL UNIQUE,
+  status ENUM('draft','active') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(100) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS page_templates (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  title_template VARCHAR(255) NOT NULL,
+  meta_template VARCHAR(320) NOT NULL,
+  content_template TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Generate a bcrypt hash using the command shown in the README before inserting your admin.
+-- INSERT INTO admin_users (email, password_hash) VALUES ('admin@onewaycab.in', '<BCRYPT_HASH>');

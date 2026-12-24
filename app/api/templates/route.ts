@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { getDb } from "../../../lib/db";
+import { getSession } from "../../../lib/auth";
+export async function GET() { if (!getSession()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); const [rows] = await getDb().execute("SELECT id, name, title_template, meta_template, content_template, created_at FROM page_templates ORDER BY id DESC"); return NextResponse.json(rows); }
+export async function POST(request: Request) { if (!getSession()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); const { name, titleTemplate, metaTemplate, contentTemplate } = await request.json(); if (!name || !titleTemplate || !metaTemplate) return NextResponse.json({ error: "Template name, title and meta description are required" }, { status: 400 }); await getDb().execute("INSERT INTO page_templates (name, title_template, meta_template, content_template) VALUES (?, ?, ?, ?)", [name, titleTemplate, metaTemplate, contentTemplate || ""]); return NextResponse.json({ ok: true }); }
